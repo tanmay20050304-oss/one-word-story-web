@@ -1,22 +1,73 @@
-# One Word Story Web Game
+# One Word Story
+
+> Build a story together, one word at a time, while secretly completing missions.
+
+**Play now:** [one-word-story-web-ru9d.onrender.com](https://one-word-story-web-ru9d.onrender.com)
+
+One Word Story is a real-time multiplayer party game. Create a room, invite friends with its room code, and take turns adding exactly one word to a shared story. Optional bots can fill open seats, and secret missions give every turn an extra goal.
+
+## Features
+
+- **Room-code multiplayer:** Host a room and let real players join with its code.
+- **Optional bots:** The host can add bots to the lobby when more players are needed.
+- **Secret objectives:** Complete your main mission for **+50 points**.
+- **Sudden missions:** Completing your main objective unlocks a bonus mission worth **+30 points**.
+- **Unique hidden missions:** After the sudden mission, complete hidden missions for **+5 points each**. A player won't receive the same hidden mission twice in one game.
+- **Three difficulty levels:** Easy, Moderate, and Difficult change hidden-mission progression and how quickly turn timers shorten.
+- **Configurable timer:** Choose **10–120 seconds** per turn. The timer can shorten as the story progresses, with a 10-second minimum.
+- **Story options:** Choose a 30-, 40-, or 50-word limit, add twists, skip a turn, and review the story.
+- **Game stats:** Check missions, scores, and the leaderboard; review the final story and mission results at the end.
+
+## How to play
+
+1. Open the [live game](https://one-word-story-web-ru9d.onrender.com).
+2. Enter your name, choose the room size, story limit, turn timer, and difficulty, then select **Create Room**.
+3. Give the room code to friends. They open the same game, enter their name and the code, and choose **Join Room**.
+4. Add bots if you want, then start the game.
+5. On your turn, add **one word** to the story before the timer expires. Use your secret missions to earn bonus points without revealing them.
+
+### Scoring
+
+| Action | Points |
+| --- | ---: |
+| Complete your main mission | +50 |
+| Complete your sudden mission | +30 |
+| Complete a hidden mission | +5 |
+| Leave an active mission unfinished when the game ends | -2 per mission |
 
 ## Run locally
 
-Install Node.js, then run:
+You need [Node.js](https://nodejs.org/) and npm.
 
-```powershell
+```bash
 npm install
 npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Create a room and give its room code to the players you want to join. They enter the code on their own device. The host can optionally add bots from the lobby.
+Open [http://localhost:3000](http://localhost:3000) in your browser. To use a different port, set the `PORT` environment variable before starting the server.
 
-## Share with players on other devices
+## Deploy on Render
 
-The room server must be deployed to a public host that supports Node.js and WebSocket connections. Players need the deployed app address to open the game, then join with the room code; `localhost` only works on the computer running the server. Use HTTPS on a public deployment so the browser uses secure WebSockets.
+This project runs as a Node.js web service and uses WebSockets for multiplayer.
 
-Rooms are held in server memory and are cleared when the server restarts. The room server currently supports up to six players, including bots.
+1. Create a **Web Service** in [Render](https://render.com/) and connect this GitHub repository.
+2. Set the runtime to **Node**.
+3. Set the build command to `npm install`.
+4. Set the start command to `npm start`.
+5. Deploy. Render supplies the `PORT` environment variable; the server listens on that port and supports secure WebSocket connections through the HTTPS site.
 
-## Features
+The server exposes `GET /health`, which responds with `{"status":"ok"}` and can be used as a health check path.
 
-Room codes, real-time multiplayer turns, host controls, optional bots, and three game difficulty settings. Easy starts hidden missions at level 1 and reduces turn time by 3 seconds every 12 words; Moderate starts at level 2 and reduces it by 5 seconds every 8 words; Difficult starts at level 3 and reduces it by 5 seconds every 5 words. All modes have a 10-second timer floor, and hidden missions get harder at a mode-specific pace. Each player receives a different hidden mission every time, with no repeats during that game; the chain ends when all available hidden missions have been used. Players can earn +50 for their main objective, +30 for a sudden bonus mission, and +5 for each hidden mission; each active unfinished mission costs 2 points at game end. Hosts can choose a starting turn timer from 10–120 seconds. Includes 30/40/50-word limits, twists, hints, skip, story view, stats, leaderboard and final mission reveal.
+## Technology
+
+- HTML, CSS, and browser JavaScript
+- Node.js HTTP server
+- [ws](https://github.com/websockets/ws) for real-time WebSocket communication
+
+## Important note about rooms
+
+Room state is kept in server memory. Rooms are temporary and are cleared if the server restarts or redeploys. Players should finish their game before a restart.
+
+## Repository
+
+[View the source on GitHub](https://github.com/tanmay20050304-oss/one-word-story-web)
