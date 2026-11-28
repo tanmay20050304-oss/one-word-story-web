@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Word Story</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0d0920;color:#fff}header{padding:18px 28px;background:#17102f;border-bottom:1px solid #ffffff22;display:flex;justify-content:space-between}.app{min-height:100vh;background:radial-gradient(circle at 20% 0,#43206b,#0d0920 50%)}main{max-width:1150px;margin:auto;padding:25px}.card{background:#18122dcc;border:1px solid #ffffff1c;border-radius:20px;padding:22px;box-shadow:0 15px 50px #0006}.hero{margin-bottom:18px}.hero h1{font-size:42px;margin:0 0 8px}.grid{display:grid;grid-template-columns:1.5fr .8fr;gap:18px}.story{min-height:250px;background:#090711;border-radius:14px;padding:20px;font-size:21px;line-height:1.8;overflow-wrap:anywhere}.objective{background:linear-gradient(135deg,#29144d,#17102c);border-color:#b56cff55}.objective.complete{border-color:#62e6a1;background:linear-gradient(135deg,#123b35,#17102c)}.secret{color:#ffd37a;font-weight:bold;font-size:18px}.mission-progress{height:8px;margin-top:14px;background:#ffffff18;border-radius:8px;overflow:hidden}.mission-progress span{display:block;width:0;height:100%;background:#ffd37a;transition:width .3s ease}.objective.complete .mission-progress span{width:100%;background:#62e6a1}.mission-status{font-size:14px;color:#c6bed3}.objective.complete .mission-status{color:#8cf0b7;font-weight:bold}.entry{display:flex;gap:10px;margin-top:14px}.entry input,.setup input,.setup select{flex:1;background:#0b0815;color:white;border:1px solid #ffffff22;border-radius:11px;padding:14px;min-width:0}.btn{border:0;border-radius:11px;padding:12px 16px;background:#783cff;color:#fff;font-weight:bold;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.secondary{background:#ffffff12;border:1px solid #ffffff18}.btn.danger{background:#c63861}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.tag{display:inline-block;background:#ffffff10;border:1px solid #ffffff18;border-radius:10px;padding:7px 10px;margin:5px 5px 5px 0;font-size:13px}.players{display:grid;gap:8px}.player{display:flex;justify-content:space-between;gap:10px;padding:11px;border-radius:10px;background:#ffffff09}.active{outline:1px solid #9c62ff}.score{color:#ffd37a;font-weight:bold}.timer{font-size:30px;color:#e4b2ff;font-weight:bold}.log{max-height:180px;overflow:auto;color:#bdb5c9;font-size:13px}.setup{max-width:650px;margin:70px auto}.setup h1{font-size:40px}.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}.modal .card{max-width:650px;width:100%;max-height:85vh;overflow:auto}.hidden{display:none!important}.notice{min-height:1.4em;color:#ffd37a;margin:12px 0 0}.code-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}.room-code{font-size:28px;letter-spacing:.18em;color:#ffd37a;font-weight:bold}.muted{color:#c6bed3}.bot-label{color:#bda0ff}@media(max-width:800px){.grid{grid-template-columns:1fr}.hero h1,.setup h1{font-size:32px}.entry{flex-wrap:wrap}}
+#turnSeconds{width:180px;max-width:100%}
+</style>
+</head>
+<body>
+<div class="app">
+<header><b>📖 One Word Story</b><span id="status">Setup</span></header>
+
+<section id="setup" class="setup card">
+  <h1>Build a story. Hide your mission. 🎲</h1>
+  <label for="name"><b>Your name</b></label>
+  <div class="entry"><input id="name" value="You" maxlength="24" autocomplete="name"></div>
+  <p><label for="pc"><b>Room capacity</b></label></p>
+  <select id="pc"><option value="2">2 players</option><option value="3">3 players</option><option value="4" selected>4 players</option><option value="5">5 players</option><option value="6">6 players</option></select>
+  <p><label for="limit"><b>Story limit</b></label></p>
+  <select id="limit"><option value="30">30 words</option><option value="40" selected>40 words</option><option value="50">50 words</option></select>
+  <p><label for="turnSeconds"><b>Per-turn time limit (seconds)</b></label></p>
+  <input id="turnSeconds" type="number" value="30" min="10" max="120" step="1" required>
+  <p><label for="difficulty"><b>Game difficulty</b></label></p>
+  <select id="difficulty"><option value="easy">Easy</option><option value="moderate" selected>Moderate</option><option value="difficult">Difficult</option></select>
+  <div class="actions"><button class="btn" onclick="createRoom()">Create Room</button><button class="btn secondary" onclick="rules()">Rules</button></div>
+  <hr style="border-color:#ffffff20;margin:24px 0">
+  <label for="roomCode"><b>Join a room with its code</b></label>
+  <div class="entry"><input id="roomCode" placeholder="Enter room code" maxlength="8" autocomplete="off"><button class="btn" onclick="joinRoom()">Join Room</button></div>
+  <p id="notice" class="notice" role="status" aria-live="polite"></p>
+</section>
+
+<main id="game" class="hidden">
+  <section id="lobby" class="card">
+    <h1>Room code</h1>
+    <div class="code-row"><span id="roomId" class="room-code"></span><button class="btn secondary" onclick="copyRoomCode()">Copy Code</button></div>
+    <p id="lobbySummary" class="muted"></p>
+    <p>Give this code to your friends. They can enter it under “Join a room with its code” on their own device.</p>
+    <h3>👥 Players in this room</h3>
+    <div id="lobbyPlayers" class="players"></div>
+    <div class="actions"><button id="addBotButton" class="btn secondary" onclick="addBot()">🤖 Add Bot</button><button id="startButton" class="btn" onclick="startGame()">Start Game</button></div>
+    <p id="lobbyNotice" class="notice" role="status" aria-live="polite"></p>
+  </section>
+
+  <div id="playingArea" class="hidden">
+    <div class="hero card"><h1>One Word Story 🎭</h1><div id="meta"></div><div class="timer" id="timer"></div></div>
+    <div class="grid">
+      <section>
+        <div class="card">
+          <h2 id="turn">Waiting for players</h2>
+          <div class="story" id="story">The</div>
+          <div class="entry"><input id="word" placeholder="Enter ONE word" maxlength="30" autocomplete="off" aria-describedby="entryNotice" onkeydown="if(event.key==='Enter')submitWord()"><button id="submitButton" class="btn" onclick="submitWord()">Add Word</button></div>
+          <p id="entryNotice" class="notice" role="status" aria-live="polite"></p>
+          <div class="actions"><button id="skipButton" class="btn secondary" onclick="skip()">Skip</button><button id="hintButton" class="btn secondary" onclick="hint()">💡 Hint</button><button class="btn secondary" onclick="storyView()">📜 Story</button><button id="twistButton" class="btn" onclick="twist()">🎭 Twist</button><button id="endButton" class="btn danger" onclick="endGame()">🏁 End Game</button></div>
+        </div>
+        <div class="card" style="margin-top:18px"><h3>Game Log</h3><div id="log" class="log"></div></div>
+      </section>
+      <aside>
+        <div id="objectiveCard" class="card objective"><h3>🔐 YOUR SECRET OBJECTIVE</h3><p id="objective" class="secret"></p><p>Complete it by contributing a matching word. Do not reveal your mission!</p><div class="mission-progress" role="progressbar" aria-label="Secret mission progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="missionProgressBar"></span></div><p id="missionStatus" class="mission-status" aria-live="polite">Mission in progress · +50 points</p></div>
+        <div id="suddenObjectiveCard" class="card objective hidden" style="margin-top:18px"><h3>⚡ SUDDEN BONUS MISSION</h3><p id="suddenObjective" class="secret"></p><p>Complete this extra challenge for 30 bonus points!</p><div class="mission-progress" role="progressbar" aria-label="Sudden mission progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="suddenProgressBar"></span></div><p id="suddenMissionStatus" class="mission-status" aria-live="polite">Sudden mission unlocked · +30 points</p></div>
+        <div id="hiddenObjectiveCard" class="card objective hidden" style="margin-top:18px"><h3>🕵️ HIDDEN MISSION CHAIN</h3><p id="hiddenObjective" class="secret"></p><p>Match a word in the story for +5. The mission level gets harder every two completions.</p><div class="mission-progress" role="progressbar" aria-label="Hidden mission progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="hiddenProgressBar"></span></div><p id="hiddenMissionStatus" class="mission-status" aria-live="polite">Unlocks after your sudden mission</p></div>
+        <div class="card" style="margin-top:18px"><h3>👥 Players</h3><div id="plist" class="players"></div></div>
+        <div class="card" style="margin-top:18px"><h3>Quick Commands</h3><div class="actions"><button class="btn secondary" onclick="mission()">/missions</button><button class="btn secondary" onclick="stats()">/mystats</button><button class="btn secondary" onclick="leader()">/leaderboard</button><button class="btn secondary" onclick="rules()">/rules</button></div></div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<div id="modal" class="modal hidden"><div class="card"><div id="modalText"></div><div class="actions"><button class="btn" onclick="closeM()">Close</button></div></div></div>
+
+<script>
+const TWISTS=["Horror: something becomes frightening.","Comedy: something ridiculous happens.","Sci-Fi: technology changes the situation.","Romance: introduce an emotional connection.","Mystery: something unexplained happens.","Adventure: the characters must travel.","Chaos: the next event must be unexpected."];
+let socket=null;
+let state=null;
+let myId=null;
+let reconnectKey=null;
+let pending=[];
+let pendingWord=null;
+
+function setNotice(text, target="notice"){
+  document.getElementById(target).textContent=text;
+}
+
+function sendMessage(message){
+  if(socket&&socket.readyState===WebSocket.OPEN){
+    socket.send(JSON.stringify(message));
+  }else{
+    pending.push(message);
+    if(!socket||socket.readyState===WebSocket.CLOSED){
+      const protocol=location.protocol==="https:"?"wss:":"ws:";
+      const host=location.host||"localhost:3000";
+      socket=new WebSocket(`${protocol}//${host}`);
+      socket.addEventListener("open",()=>{
+        for(const queued of pending.splice(0))socket.send(JSON.stringify(queued));
+      });
+      socket.addEventListener("message",event=>handleServerMessage(JSON.parse(event.data)));
+      socket.addEventListener("error",()=>setNotice("Could not connect. Start the server with npm start, then open its URL."));
+      socket.addEventListener("close",()=>{
+        if(pendingWord){
+          pendingWord=null;
+          if(state)render();
+        }
+        setNotice("Connection closed. Refresh the page to reconnect.",state?.status==="playing"?"entryNotice":state?"lobbyNotice":"notice");
+      });
+    }
+  }
+}
+
+function handleServerMessage(message){
+  if(message.type==="error"){
+    if(pendingWord){
+      pendingWord=null;
+      render();
+    }
+    const target=state?.status==="playing"?"entryNotice":state?"lobbyNotice":"notice";
+    setNotice(message.message,target);
+    return;
+  }
+  if(message.type==="joined"){
+    myId=message.playerId||null;
+    reconnectKey=message.reconnectKey;
+    sessionStorage.setItem(`story-room-${message.roomId}`,reconnectKey);
+    document.getElementById("roomCode").value=message.roomId;
+    return;
+  }
+  if(message.type==="state"){
+    const previousWordCount=state?.words.length||0;
+    const previousPlayer=state?.players.find(player=>player.id===myId);
+    const previousMissionComplete=state?.players.find(player=>player.id===myId)?.missionComplete||false;
+    const previousSuddenMission=state?.suddenMission;
+    const previousSuddenMissionComplete=previousPlayer?.suddenMissionComplete||false;
+    const previousHiddenMissionsCompleted=previousPlayer?.hiddenMissionsCompleted||0;
+    state=message;
+    if(pendingWord&&message.words.length>previousWordCount&&message.words.slice(previousWordCount).includes(pendingWord)){
+      const input=document.getElementById("word");
+      if(input.value.trim().toLowerCase()===pendingWord)input.value="";
+      pendingWord=null;
+      setNotice("","entryNotice");
+    }
+    render();
+    const mine=state.players.find(player=>player.id===myId);
+    if(!previousMissionComplete&&mine?.missionComplete){
+      setNotice("🎯 Mission complete! Sudden bonus mission unlocked: earn another 30 points.","missionStatus");
+    }else if(previousSuddenMission?.id!==state.suddenMission?.id&&state.suddenMission){
+      setNotice("⚡ Sudden mission unlocked! Complete it for 30 bonus points.","suddenMissionStatus");
+    }else if(!previousSuddenMissionComplete&&mine?.suddenMissionComplete){
+      setNotice("⚡ Sudden mission complete! You earned 30 points and unlocked your hidden mission chain.","suddenMissionStatus");
+    }else if((mine?.hiddenMissionsCompleted||0)>previousHiddenMissionsCompleted){
+      const completed=mine.hiddenMissionsCompleted;
+      const nextMission=state.hiddenMission&&!mine?.hiddenMissionComplete
+        ?"A different hidden mission is ready."
+        :state.done
+          ?"The game ended."
+          :"You completed every available hidden mission.";
+      setNotice(`🕵️ Hidden mission complete! +5 points. ${nextMission}`, "hiddenMissionStatus");
+    }
+  }
+}
+
+function createRoom(){
+  const name=document.getElementById("name").value.trim();
+  const turnSeconds=Number(document.getElementById("turnSeconds").value);
+  if(!Number.isInteger(turnSeconds)||turnSeconds<10||turnSeconds>120){
+    setNotice("Set the per-turn timer between 10 and 120 seconds.");
+    return;
+  }
+  sendMessage({type:"create",name,maxPlayers:Number(document.getElementById("pc").value),limit:Number(document.getElementById("limit").value),turnSeconds,difficulty:document.getElementById("difficulty").value});
+}
+
+function joinRoom(){
+  const roomId=document.getElementById("roomCode").value.trim().toUpperCase();
+  if(!roomId){setNotice("Enter the room code provided by the host.");return}
+  const name=document.getElementById("name").value.trim();
+  reconnectKey=sessionStorage.getItem(`story-room-${roomId}`);
+  sendMessage({type:"join",roomId,name,reconnectKey});
+}
+
+function render(){
+  document.getElementById("setup").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  document.getElementById("status").textContent=state.status==="lobby"?"Room lobby":state.status==="playing"?"Game live":"Game ended";
+  document.getElementById("roomId").textContent=state.roomId;
+  document.getElementById("lobbySummary").textContent=`${state.players.length} / ${state.maxPlayers} players · ${state.limit}-word story · ${state.baseTurnSeconds}-second starting turns · ${state.difficultyLabel} difficulty`;
+  document.getElementById("lobby").classList.toggle("hidden",state.status!=="lobby");
+  document.getElementById("playingArea").classList.toggle("hidden",state.status==="lobby");
+  document.getElementById("addBotButton").disabled=!state.host||state.players.length>=state.maxPlayers;
+  document.getElementById("startButton").classList.toggle("hidden",!state.host);
+  document.getElementById("startButton").disabled=state.players.length<2;
+  if(state.status==="lobby"){
+    renderPlayers();
+    return;
+  }
+
+  const current=state.players[state.turn];
+  const isMyTurn=current?.id===myId;
+  const mine=state.players.find(player=>player.id===myId);
+  document.getElementById("meta").innerHTML=`<span class="tag">${state.words.length} / ${state.limit} words</span><span class="tag">${state.twist?escapeHtml(state.twist.split(":")[0]):"No twist yet"}</span><span class="tag">${escapeHtml(state.difficultyLabel)} difficulty · Stage ${state.stage}/5</span><span class="tag">Room ${state.roomId}</span>`;
+  document.getElementById("turn").textContent=state.done?"Game over":`${current?.name||"Player"}’s turn`;
+  document.getElementById("story").textContent=state.words.join(" ")||"The";
+  document.getElementById("timer").textContent=state.done?"Finished":current?.bot?"Bot thinking…":`${state.seconds}s / ${state.turnDuration}s`;
+  document.getElementById("objective").textContent=state.mission?.text||"Mission assigned when the game starts.";
+  const missionComplete=Boolean(mine?.missionComplete);
+  const objectiveCard=document.getElementById("objectiveCard");
+  objectiveCard.classList.toggle("complete",missionComplete);
+  const progress=document.querySelector(".mission-progress");
+  progress.setAttribute("aria-valuenow",missionComplete?"100":"0");
+  document.getElementById("missionStatus").textContent=missionComplete?"Mission complete! Sudden bonus mission unlocked below.":"Mission in progress · +50 points";
+  const suddenObjectiveCard=document.getElementById("suddenObjectiveCard");
+  const suddenMissionComplete=Boolean(mine?.suddenMissionComplete);
+  suddenObjectiveCard.classList.toggle("hidden",!state.suddenMission);
+  suddenObjectiveCard.classList.toggle("complete",suddenMissionComplete);
+  if(state.suddenMission){
+    document.getElementById("suddenObjective").textContent=state.suddenMission.text;
+    document.getElementById("suddenProgressBar").parentElement.setAttribute("aria-valuenow",suddenMissionComplete?"100":"0");
+    document.getElementById("suddenMissionStatus").textContent=suddenMissionComplete?"Sudden mission complete! +30 points":"Complete it for +30 bonus points";
+  }
+  const hiddenObjectiveCard=document.getElementById("hiddenObjectiveCard");
+  const hiddenMissionComplete=Boolean(mine?.hiddenMissionComplete);
+  hiddenObjectiveCard.classList.toggle("hidden",!state.hiddenMission);
+  hiddenObjectiveCard.classList.toggle("complete",hiddenMissionComplete);
+  if(state.hiddenMission){
+    document.getElementById("hiddenObjective").textContent=`Level ${state.hiddenMission.level}: ${state.hiddenMission.text}`;
+    document.getElementById("hiddenProgressBar").parentElement.setAttribute("aria-valuenow",hiddenMissionComplete?"100":"0");
+    document.getElementById("hiddenMissionStatus").textContent=`${mine?.hiddenMissionsCompleted||0} completed · +5 each · ${state.difficultyLabel} game`;
+  }
+  document.getElementById("word").disabled=!isMyTurn||state.done||Boolean(pendingWord);
+  document.getElementById("submitButton").disabled=!isMyTurn||state.done||Boolean(pendingWord);
+  document.getElementById("skipButton").disabled=!isMyTurn||state.done;
+  document.getElementById("hintButton").disabled=!state.mission;
+  document.getElementById("twistButton").disabled=!isMyTurn||state.done;
+  document.getElementById("endButton").classList.toggle("hidden",!state.host||state.done);
+  renderPlayers();
+  renderLog();
+  if(state.done)showGameOver();
+}
+
+function renderPlayers(){
+  for(const list of [document.getElementById("plist"),document.getElementById("lobbyPlayers")]){
+    list.replaceChildren();
+    for(let i=0;i<state.players.length;i++){
+      const player=state.players[i];
+      const row=document.createElement("div");
+      row.className=`player${state.status==="playing"&&i===state.turn&&!state.done?" active":""}`;
+      const name=document.createElement("span");
+      name.textContent=`${player.id===state.players[0].id?"⭐ ":""}${player.name}${player.bot?" (bot)":player.connected?"":" (disconnected)"}`;
+      if(player.bot)name.classList.add("bot-label");
+      const score=document.createElement("span");
+      score.className="score";
+      score.textContent=`${player.score} pts`;
+      row.append(name,score);
+      list.append(row);
+    }
+  }
+}
+
+function renderLog(){
+  const log=document.getElementById("log");
+  log.replaceChildren();
+  for(const entry of state.logs){
+    const line=document.createElement("div");
+    line.textContent=`• ${entry}`;
+    log.append(line);
+  }
+}
+
+function escapeHtml(value){
+  return value.replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+
+async function copyRoomCode(){
+  const code=document.getElementById("roomId").textContent;
+  try{
+    await navigator.clipboard.writeText(code);
+    setNotice("Room code copied. Give it to the players you want to join.","lobbyNotice");
+  }catch{
+    const temporary=document.createElement("textarea");
+    temporary.value=code;
+    temporary.style.position="fixed";
+    temporary.style.opacity="0";
+    document.body.append(temporary);
+    temporary.select();
+    const copied=document.execCommand("copy");
+    temporary.remove();
+    setNotice(copied?"Room code copied. Give it to the players you want to join.":"Select and copy the room code above.","lobbyNotice");
+  }
+}
+
+function addBot(){sendMessage({type:"addBot"})}
+function startGame(){sendMessage({type:"start"})}
+function submitWord(){
+  const input=document.getElementById("word");
+  const word=input.value.trim().toLowerCase();
+  if(!word||/\s/.test(word)||!/^[a-z0-9'-]{1,30}$/.test(word)){
+    setNotice("Enter exactly one word using letters, numbers, apostrophes, or hyphens.","entryNotice");
+    return;
+  }
+  if(pendingWord)return;
+  pendingWord=word;
+  document.getElementById("submitButton").disabled=true;
+  setNotice("Adding your word…","entryNotice");
+  sendMessage({type:"word",word});
+}
+function skip(){sendMessage({type:"skip"})}
+function twist(){
+  sendMessage({type:"twist"});
+}
+function hint(){
+  const mine=state?.players.find(player=>player.id===myId);
+  const mission=state?.hiddenMission&&!mine?.hiddenMissionComplete
+    ?state.hiddenMission
+    :state?.suddenMission&&!mine?.suddenMissionComplete
+      ?state.suddenMission
+      :state?.mission;
+  if(!mission)return;
+  const words=mission.words;
+  const word=words[Math.floor(Math.random()*words.length)];
+  const label=mission===state.hiddenMission?"hidden mission":mission===state.suddenMission?"sudden bonus mission":"mission";
+  modal(`<h2>💡 Secret Hint</h2><p>Try a word related to your ${label}.</p><p><b>Possible word:</b> ${escapeHtml(word)}</p>`);
+}
+function mission(){
+  if(!state?.mission)return;
+  const player=state.players.find(item=>item.id===myId);
+  const sudden=state.suddenMission?`<h3>⚡ Sudden bonus mission (+30)</h3><p>${escapeHtml(state.suddenMission.text)}</p><p>${player?.suddenMissionComplete?"Completed ✅":"Still in progress"}</p>`:"";
+  const hidden=state.hiddenMission?`<h3>🕵️ Hidden mission chain (+5 each)</h3><p>Level ${state.hiddenMission.level}: ${escapeHtml(state.hiddenMission.text)}</p><p>${player?.hiddenMissionsCompleted||0} completed · ${player?.hiddenMissionComplete?"Completed; next one unlocking ✅":"Still in progress"}</p>`:"";
+  modal(`<h2>🔐 Your Secret Mission</h2><p>${escapeHtml(state.mission.text)}</p><p>Think of words connected to this objective, but don't reveal it.</p>${sudden}${hidden}`);
+}
+function storyView(){
+  modal(`<h2>📜 Story So Far</h2><p style="font-size:20px;line-height:1.8">${escapeHtml(state?.words.join(" ")||"The")}</p>`);
+}
+function stats(){
+  const player=state?.players.find(item=>item.id===myId);
+  if(!player)return;
+  modal(`<h2>📊 Your Stats</h2><p>Words: ${player.words}</p><p>Score: ${player.score}</p><p>Mission: ${player.missionComplete?"Completed ✅":"Not completed"}</p><p>Sudden mission: ${player.suddenMissionComplete?"Completed ✅":state.suddenMission?"In progress":"Not unlocked"}</p><p>Hidden missions completed: ${player.hiddenMissionsCompleted||0} (+${(player.hiddenMissionsCompleted||0)*5} points)</p>`);
+}
+function leader(){
+  const sorted=[...state.players].sort((a,b)=>b.score-a.score);
+  modal("<h2>🏆 Leaderboard</h2>"+sorted.map((player,index)=>`<p>${index+1}. ${escapeHtml(player.name)} — <b>${player.score}</b> pts</p>`).join(""));
+}
+function rules(){
+  modal("<h2>📖 Rules</h2><ol><li>Join a room by entering its room code.</li><li>The host chooses Easy, Moderate, or Difficult before creating the room.</li><li>Each player gets a secret objective.</li><li>Take turns adding exactly one word.</li><li>Complete your mission without revealing it.</li><li>Complete your main mission to unlock a sudden bonus mission worth +30.</li><li>Complete the sudden mission to unlock a hidden mission chain worth +5 per completion. Your hidden missions are different and never repeat during the game; the chain ends when all available missions have been used.</li><li>Hidden missions get harder based on the selected difficulty. Unfinished active missions lose 2 points each when the game ends.</li><li>The host chooses a per-turn timer from 10 to 120 seconds. The selected difficulty determines how quickly the timer drops, to a minimum of 10 seconds.</li><li>Random twists can change the direction. The story ends at the word limit or when the host ends it.</li><li>The host may add bots; bots take turns automatically.</li></ol>");
+}
+function endGame(){sendMessage({type:"end"})}
+function showGameOver(){
+  if(document.getElementById("modal").dataset.finished===state.roomId)return;
+  document.getElementById("modal").dataset.finished=state.roomId;
+  const missions=state.missions||[];
+  const sorted=[...state.players].sort((a,b)=>b.score-a.score);
+  modal("<h2>🏆 Game Over!</h2><p>"+sorted.map((player,index)=>`${index+1}. <b>${escapeHtml(player.name)}</b> — ${player.score} pts — ${player.missionComplete?"Mission complete ✅":"Mission incomplete ❌ (-2)"}${player.suddenMissionComplete?" · Sudden mission complete ⚡":""} · ${player.hiddenMissionsCompleted||0} hidden missions (+${(player.hiddenMissionsCompleted||0)*5})`).join("</p><p>")+"</p><h3>📜 Final Story</h3><p>"+escapeHtml(state.words.join(" "))+"</p><h3>🔓 Mission Reveal</h3>"+missions.map(item=>`<p><b>${escapeHtml(item.name)}:</b> ${escapeHtml(item.mission)} — ${item.missionComplete?"✅":"❌ (-2)"}${item.suddenMission?`<br>Sudden mission: ${escapeHtml(item.suddenMission)} — ${item.suddenMissionComplete?"✅":"❌ (-2)"}`:""}${item.unfinishedHiddenMission?`<br>Unfinished hidden mission (-2): ${escapeHtml(item.unfinishedHiddenMission)}`:""}</p>`).join(""));
+}
+function modal(content){
+  document.getElementById("modalText").innerHTML=content;
+  document.getElementById("modal").classList.remove("hidden");
+}
+function closeM(){document.getElementById("modal").classList.add("hidden")}
+
+</script>
+</div>
+</body>
+</html>
