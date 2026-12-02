@@ -4,11 +4,11 @@
 
 **Play now:** [one-word-story-web-ru9d.onrender.com](https://one-word-story-web-ru9d.onrender.com)
 
-One Word Story is a real-time multiplayer party game. Create a room, invite friends with its four-digit numeric room code, and take turns adding exactly one word to a shared story. Optional bots can fill open seats, and secret missions give every turn an extra goal.
+One Word Story is a real-time multiplayer party game. Create a room, invite friends with its four-character alphanumeric room code, and take turns adding exactly one word to a shared story. Optional bots can fill open seats, and secret missions give every turn an extra goal.
 
 ## Features
 
-- **Four-digit room-code multiplayer:** Host a room and let real players join with its four-digit numeric code.
+- **Four-character room-code multiplayer:** Host a room and let real players join with its four-character alphanumeric code.
 - **Optional bots:** The host can add bots to the lobby when more players are needed.
 - **Secret objectives:** Complete your main mission for **+50 points**.
 - **Sudden missions:** Completing your main objective unlocks a bonus mission worth **+30 points**.
@@ -22,7 +22,7 @@ One Word Story is a real-time multiplayer party game. Create a room, invite frie
 
 1. Open the [live game](https://one-word-story-web-ru9d.onrender.com).
 2. Enter your name, choose the room size, story limit, turn timer, and difficulty, then select **Create Room**.
-3. Give the four-digit room code to friends. They open the same game, enter their name and the code, and choose **Join Room**.
+3. Give the four-character room code to friends. They open the same game, enter their name and the code, and choose **Join Room**.
 4. Add bots if you want, then start the game.
 5. On your turn, add **one word** to the story before the timer expires. Use your secret missions to earn bonus points without revealing them.
 

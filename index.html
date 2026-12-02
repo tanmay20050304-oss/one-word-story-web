@@ -28,7 +28,7 @@
   <div class="actions"><button class="btn" onclick="createRoom()">Create Room</button><button class="btn secondary" onclick="rules()">Rules</button></div>
   <hr style="border-color:#ffffff20;margin:24px 0">
   <label for="roomCode"><b>Join a room with its code</b></label>
-  <div class="entry"><input id="roomCode" placeholder="Enter 4-digit room code" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off"><button class="btn" onclick="joinRoom()">Join Room</button></div>
+  <div class="entry"><input id="roomCode" placeholder="Enter 4-character room code" maxlength="4" pattern="[A-Za-z0-9]{4}" autocomplete="off" autocapitalize="characters"><button class="btn" onclick="joinRoom()">Join Room</button></div>
   <p id="notice" class="notice" role="status" aria-live="polite"></p>
 </section>
 
@@ -170,8 +170,8 @@ function createRoom(){
 }
 
 function joinRoom(){
-  const roomId=document.getElementById("roomCode").value.trim();
-  if(!/^\d{4}$/.test(roomId)){setNotice("Enter the four-digit room code provided by the host.");return}
+  const roomId=document.getElementById("roomCode").value.trim().toUpperCase();
+  if(!/^[A-Z0-9]{4}$/.test(roomId)){setNotice("Enter the four-character room code provided by the host.");return}
   const name=document.getElementById("name").value.trim();
   reconnectKey=sessionStorage.getItem(`story-room-${roomId}`);
   sendMessage({type:"join",roomId,name,reconnectKey});
