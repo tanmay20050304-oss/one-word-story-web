@@ -336,6 +336,15 @@ function cleanName(value) {
   return String(value || "").trim().replace(/\s+/g, " ").slice(0, 24);
 }
 
+function generateRoomId() {
+  if (rooms.size >= 9000) return null;
+  let id;
+  do {
+    id = String(crypto.randomInt(1000, 10000));
+  } while (rooms.has(id));
+  return id;
+}
+
 function attachPlayer(socket, room, name, reconnectKey) {
   let player = reconnectKey && room.players.find(candidate => candidate.reconnectKey === reconnectKey && !candidate.bot);
   if (player) {
@@ -390,7 +399,8 @@ function handleMessage(socket, message) {
     if (!Number.isInteger(baseTurnSeconds) || baseTurnSeconds < 10 || baseTurnSeconds > 120) return error(socket, "Choose a turn timer between 10 and 120 seconds.");
     if (!Object.hasOwn(difficultySettings, difficulty)) return error(socket, "Choose Easy, Moderate, or Difficult game difficulty.");
 
-    const id = crypto.randomBytes(4).toString("hex").toUpperCase();
+    const id = generateRoomId();
+    if (!id) return error(socket, "All four-digit room codes are in use. Try again later.");
     const room = {
       id, hostId: null, maxPlayers, limit, baseTurnSeconds, difficulty, status: "lobby", players: [],
       words: [], turn: 0, twist: null, seconds: 30, done: false,
@@ -404,7 +414,9 @@ function handleMessage(socket, message) {
 
   if (message.type === "join") {
     if (socket.room) return error(socket, "You are already in a room.");
-    const room = rooms.get(String(message.roomId || "").toUpperCase());
+    const roomId = String(message.roomId || "").trim();
+    if (!/^\d{4}$/.test(roomId)) return error(socket, "Enter the four-digit room code provided by the host.");
+    const room = rooms.get(roomId);
     if (!room) return error(socket, "Room not found. Check the room code.");
     const name = cleanName(message.name);
     if (!name) return error(socket, "Enter your name first.");
